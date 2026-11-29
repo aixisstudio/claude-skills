@@ -1,75 +1,62 @@
+**English** | [Francais](README.fr.md) | [Espanol](README.es.md) | [Chinese](README.zh-CN.md) | [Japanese](README.ja.md) | [Russian](README.ru.md)
+
 # Claude Skills
 
-**English** | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
+Real, usable **Agent Skills**: folders you drop into a skills directory so an AI coding agent loads the right procedure at the right time. Each skill is a `SKILL.md` with frontmatter plus step-by-step instructions.
 
-Agent Skills for Claude — SKILL.md files that teach AI agents real abilities
+## What a skill is
 
-## 🧩 What are Agent Skills?
+```
+skills/
+  security-review/
+    SKILL.md        <- frontmatter (name, description) + instructions
+```
 
-**Skills are folders with a `SKILL.md` file** that teach an AI agent how to do a specific task — loadable context, not code. Anthropic's format: a YAML front matter (`name`, `description`) plus instructions, scripts, and resources the agent reads on demand.
-
-This repo is a curated collection of ready-to-use skills + a guide to writing your own.
-
-## 📚 Skill categories
-
-### 📄 Document skills
-| Skill | What it does |
-|---|---|
-| `docx` | Create/edit Word documents with tracked changes |
-| `pdf` | Extract, split, merge, fill PDF forms |
-| `pptx` | Build slide decks from outlines |
-| `xlsx` | Spreadsheets with formulas, charts, pivots |
-
-### 🛠️ Dev skills
-| Skill | What it does |
-|---|---|
-| `webapp-testing` | Drive a browser, verify UI states |
-| `mcp-builder` | Scaffold new MCP servers |
-| `skill-creator` | Meta-skill: write new skills |
-| `git-commit-helper` | Conventional commits, PR descriptions |
-
-### 🎨 Creative skills
-| Skill | What it does |
-|---|---|
-| `canvas-design` | Visual design specs → assets |
-| `video-script` | Storyboard + script formatting |
-| `brand-voice` | Enforce a style guide on drafts |
-
-## 🧪 Anatomy of a SKILL.md
+The agent reads only the **name and description** up front. When a task matches the description, it loads the full instructions. That keeps context small and behavior consistent.
 
 ```markdown
 ---
-name: pdf-form-filler
-description: Fill PDF form fields. Use when the user provides a PDF with empty form fields.
+name: security-review
+description: Reviews code changes for security flaws. Use when asked for a security review...
 ---
 
-# PDF Form Filler
-
-## Instructions
-1. Run `scripts/extract_fields.py form.pdf` to list fields
-2. Ask the user for values of any ambiguous field
-3. Fill with `scripts/fill_fields.py`
-
-## Resources
-- `scripts/` — helper scripts (deterministic, no LLM needed)
-- `reference/field-types.md` — PDF field type reference
+# Security review
+(instructions the agent follows)
 ```
 
-**Rules of thumb:**
-- Description = trigger — it decides when the agent loads the skill
-- Deterministic work goes in **scripts**, judgment work stays in instructions
-- Keep SKILL.md < 500 lines; split reference material into files
-- Skills compose: one skill can reference another
+## The skills in this repo
 
-## 🚀 Using these skills
+| Skill | What it does |
+|-------|--------------|
+| [`commit-message-writer`](skills/commit-message-writer/SKILL.md) | Writes clear Conventional Commit messages from a staged diff |
+| [`security-review`](skills/security-review/SKILL.md) | Reviews code changes for security flaws (injection, authz, secrets, unsafe deserialization, SSRF) |
+| [`test-writer`](skills/test-writer/SKILL.md) | Designs and writes focused unit tests for a function or module |
+| [`readme-improver`](skills/readme-improver/SKILL.md) | Rewrites a project README so a stranger understands, installs and uses the project in five minutes |
+| [`api-design-review`](skills/api-design-review/SKILL.md) | Reviews REST/JSON API designs for consistency, safety and evolvability |
+| [`dependency-audit`](skills/dependency-audit/SKILL.md) | Audits project dependencies for vulnerabilities, abandonment and unnecessary weight |
 
-- **Claude.ai / Claude Code**: drop the folder in `.claude/skills/`
-- **API**: attach via the skills mechanism / include in context
-- **Other agents**: the format ports trivially — it's just markdown + files
+## Install
 
----
-Maintained by [aixisstudio](https://github.com/aixisstudio) — author of [Wiretap](https://github.com/aixisstudio/Wiretap), the open-source application firewall.
+Copy the skill folders you want into your agent's skills directory. For Claude Code that is `~/.claude/skills/` (global) or `.claude/skills/` (per project); other agents that support the format use their own directory (check your tool's docs).
 
-## License
+```
+git clone https://github.com/aixisstudio/claude-skills
+cp -r claude-skills/skills/security-review ~/.claude/skills/
+```
 
-MIT
+## Writing a good skill
+
+1. **The description is the trigger.** Say what it does AND when to use it, in concrete terms. Vague descriptions never fire; greedy ones fire constantly.
+2. **Procedure, not prose.** Numbered steps an agent can follow.
+3. **State the output format.** Reviewers and users both benefit.
+4. **Add negative rules** ("do not invent findings", "never claim tests pass unless run"). They prevent the most common failure modes.
+5. **One skill, one job.** Split broad skills.
+6. **Test it:** run the skill on a real task and watch where the agent drifts, then tighten the wording.
+
+## Safety
+
+A skill is instructions the agent follows with your permissions. Read third-party skills before installing, especially any that run commands or fetch URLs. Skills bundled with scripts can execute code.
+
+## Related
+
+[ai-coding-rules](https://github.com/aixisstudio/ai-coding-rules) | [system-prompts](https://github.com/aixisstudio/system-prompts) | [awesome-mcp-servers](https://github.com/aixisstudio/awesome-mcp-servers) | **[Wiretap](https://github.com/aixisstudio/Wiretap)**
